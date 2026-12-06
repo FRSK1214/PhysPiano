@@ -1,0 +1,127 @@
+# PhysPiano License
+
+Copyright (c) 2026 FLiK / FRSK1214. All rights reserved.
+
+The PhysPiano source code is proprietary and is not distributed. This license
+applies to the compiled binaries (standalone instrument, MIDI renderer, command
+line tool, VST2 / VST3 plugins, shared library) and to the documentation, images
+and audio examples published for PhysPiano.
+
+## 1. Permitted use
+
+Subject to the terms below, you may:
+
+1. Use the binaries, including for commercial purposes. This covers, for
+   example, using them to produce music, sound design, or other content, and
+   using them within a commercial production or service.
+2. Install and run the binaries on machines that you own or control.
+3. Make a reasonable number of backup copies for your own use.
+4. Use and distribute audio files that you render with PhysPiano. The audio
+   you create is yours; this license does not claim any rights in it.
+
+No fee or royalty is required for the uses above.
+
+## 2. Prohibited use
+
+You may not:
+
+1. Redistribute, publish, sublicense, sell, rent, lend, or otherwise make the
+   binaries or this documentation available to any third party, in whole or in
+   part. This includes uploading them to a public repository, file host,
+   package registry, or app store, and including them in a product or
+   installer that you distribute.
+2. Modify, adapt, translate, repackage, or create derivative works of the
+   binaries or the documentation. This includes changing the documentation or
+   the images and publishing the result.
+3. Reverse engineer, decompile, disassemble, or attempt to derive the source
+   code from the binaries, except to the extent that applicable law expressly
+   permits it.
+4. Remove, obscure, or alter any copyright notice, license text, or
+   attribution in the binaries or the documentation, or claim authorship of
+   PhysPiano.
+5. Use the PhysPiano name, logo, or the name of its author to endorse or
+   promote a product without written permission.
+
+## 3. No warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
+OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## 4. Third-party components
+
+Binaries delivered as VST2 / VST3 plugins are built with the VST 3 SDK from
+Steinberg Media Technologies GmbH. Those components remain under their own
+license terms, which take precedence over this license for those components.
+
+## 5. Termination
+
+Any use that violates this license terminates your rights under it immediately.
+On termination you must stop using the software and delete all copies you hold.
+
+---
+
+# PhysPiano ライセンス（日本語参考訳）
+
+以下は英語正文の参考訳です。解釈に相違がある場合は英語正文が優先します。
+
+Copyright (c) 2026 FLiK / FRSK1214. All rights reserved.
+
+PhysPiano のソースコードは非公開で、配布されません。本ライセンスは、配布される
+バイナリ（スタンドアロン音源、MIDI レンダラー、コマンドラインツール、
+VST2 / VST3 プラグイン、共有ライブラリ）と、PhysPiano のために公開される
+ドキュメント、画像、オーディオの例に適用されます。
+
+## 1. 許可される利用
+
+以下の利用が可能です。
+
+1. 商用利用を含むバイナリの使用。楽曲制作、サウンドデザイン、その他の制作物への
+   使用、商用の制作物やサービス内での使用を含みます。
+2. 自身が所有または管理する機器へのインストールと実行。
+3. 自身の利用のための、妥当な範囲でのバックアップの作成。
+4. PhysPiano で書き出したオーディオファイルの利用と配布。書き出した音源の権利は
+   利用者にあり、本ライセンスはそこに権利を主張しません。
+
+上記の利用に料金やロイヤルティは発生しません。
+
+## 2. 禁止される利用
+
+以下は禁止します。
+
+1. バイナリまたは本ドキュメントの全部または一部を、第三者へ再配布、公開、
+   サブライセンス、販売、貸与、その他の方法で提供すること。公開リポジトリ、
+   ファイル共有サービス、パッケージレジストリ、アプリストアへのアップロードや、
+   配布する製品・インストーラへの同梱も含みます。
+2. バイナリまたはドキュメントの改変、翻案、翻訳、再パッケージ、派生物の作成。
+   ドキュメントや画像を変更して公開することも含みます。
+3. 適用法が明示的に認める範囲を除き、バイナリのリバースエンジニアリング、
+   逆コンパイル、逆アセンブル、ソースコードの復元を試みること。
+4. バイナリやドキュメント内の著作権表示、ライセンス文、帰属表示を削除、隠蔽、
+   変更すること、または PhysPiano の著作者を詐称すること。
+5. 書面による許可なく、PhysPiano の名称、ロゴ、著作者の名前を製品の推奨や
+   宣伝に使用すること。
+
+## 3. 無保証
+
+本ソフトウェアは「現状のまま」提供され、明示・黙示を問わずいかなる保証も行いません。
+商品性、特定目的への適合性、権利非侵害の保証を含みますがこれらに限りません。
+著作者および著作権者は、契約、不法行為、その他を問わず、本ソフトウェアまたはその
+使用に起因または関連して生じたいかなる請求、損害、その他の責任についても、
+責任を負いません。
+
+## 4. 第三者コンポーネント
+
+VST2 / VST3 プラグインとして配布されるバイナリは、Steinberg Media Technologies
+GmbH の VST 3 SDK を使用してビルドされています。当該コンポーネントにはそれぞれの
+ライセンス条件が適用され、その範囲では本ライセンスより優先されます。
+
+## 5. 終了
+
+本ライセンスに違反する利用があった場合、その時点で本ライセンスに基づく権利は
+失効します。失効後は本ソフトウェアの使用を中止し、保持しているすべての複製を
+削除してください。
