@@ -6,19 +6,23 @@ C++17 で書いた物理モデリング方式のアコースティック・ピ�
 
 ![PhysPiano スタンドアロン音源](physPianoStandaloneUI.png)
 
-*スタンドアロン音源 `physpiano_synth`（バージョン 0.4）*
+*スタンドアロン音源 `physpiano_synth`（バージョン 0.5）*
 
 ## 主な機能
 
 - **2 種類のエンジン** — 既定のモーダル合成エンジンと、デジタル導波管（waveguide）エンジン。モーダル側は 2 つの弦振動方向、phantom partial、共鳴（sympathetic resonance）、合成した響板を含みます。
 - **ハンマーモデル** — 非線形なハンマーをユニゾン弦のモードと連成させて打弦を計算。ベロシティに応じて接触時間・打弦ノイズ・高次倍音のバランスが変わります。
 - **弦の特性** — 剛性によるインハーモニシティ（分散）、ユニゾンのわずかなデチューン、音域ごとの減衰時間、ダンパー、サステイン／ソステヌートのペダル。
+- **強弱に応じたハンマー** — ソフト（ppp）とハード（fff）のハンマー硬さを別々に設定でき、ベロシティに応じて補間されます。5 点のベロシティカーブも編集できます。
+- **エンベロープ** — アタック、ディケイ、リリース、打弦ノイズの量を調整できます。
 - **4 ウェイ・ラウンドロビン** — 同じ鍵を連打したときに、剛性・調律・ノイズのシードが少しずつ異なる 4 つの状態を順に使います。
 - **ピークリミッター** — ステレオ連動のルックアヘッド・リミッター。密集した和音や大きいゲイン設定でもクリップしにくくしています。
 - **4 つの音色プリセット** — Concert Grand / Bright Grand / Viennese Imperial / Vintage Upright。既存の楽器の性格を手作業で調整して寄せた近似で、実測値ではありません。
 - **ボイス管理** — 同時発音数は 16〜256。上限を超えたときや CPU 負荷が高いときは、いちばん小さい音からフェードアウトして発音数を調整します。
 - **入出力** — リアルタイムの C API（イベント送信 → float ブロック書き出し）と、イベント列 / MIDI ファイルからのオフライン書き出し。WAV は 16 / 24 bit PCM と 32 bit float、MP3 は Windows の Media Foundation 経由。
 - **MIDI** — フォーマット 0 / 1、テンポマップ、Note On/Off、CC64（サステイン）、CC66（ソステヌート）、CC120 / 121 / 123 に対応。ピッチベンドは受け取りますが現在は反映していません。
+- **音律** — Scala `.scl` ファイルを読み込め、基準音（中心音）を任意の MIDI ノートに設定できます。
+- **設定の共有** — スタンドアロンと VST2 / VST3 が同じ設定ファイル（`%APPDATA%\PhysPiano\settings.ini` と、保存ごとの `<名前>.ini`）を読み書きします。
 
 ## 同梱ツール
 
@@ -46,6 +50,16 @@ MIDI ファイルを選び、フォーマット・サンプルレート・チャ
 - 画面鍵盤はクリック位置の高さでベロシティが決まります。PC キーボードは Z〜M 行と Q〜P 行、オクターブは矢印キー。
 - MIDI IN ボタンで入力デバイスを切り替えます。デバイスの抜き差しは別スレッドで監視し、再接続時は自動で開き直します。
 - ステレオレベルメーター（ピークホールド付き）、発音数、オーディオスレッド負荷、同時発音数の選択を表示します。
+- パネルは **VOICE / DYNAMICS / BODY / SYSTEM** の 4 つのタブに分かれ、表示されるノブは一度に 1 行分だけです。
+  - **VOICE** — ソフト（SOFT HAMMER）とハード（HARD HAMMER）のハンマー硬さ、ブライトネス、インハーモニシティ、HAMMER NOISE ボタン。2 つの硬さはベロシティに応じて補間されます。
+  - **DYNAMICS** — エンベロープ（ATTACK / DECAY / RELEASE / STRIKE）、DAMPING ボタン、RELEASE BLOOM（MUTE / NATURAL / BLOOM）、5 点のベロシティカーブ（0 / 25 / 50 / 75 / 100 % の入力位置をドラッグ）。
+  - **BODY** — 響板（SOUNDBOARD）、共鳴（RESONANCE）、リバーブ量、WIDTH、チューニング（TUNING）、中心音（CENTER）、`.scl` ファイルの読み込みと EQ TEMP への戻し。リバーブタイプは Hall / Studio / Bath / Room の 4 つ。
+  - **SYSTEM** — 音量、同時発音数、SETTINGS NAME と設定の Save / Load / Delete / Reset。
+- 押している鍵には、鳴らしたベロシティをオレンジの線で表示します（鍵の上端が最弱、下端が最強）。黒鍵は短いため、線の範囲も黒鍵の長さに合わせてあります。
+
+### 設定の保存と共有
+
+SYSTEM タブの **Save** は現在の全パラメータと SETTINGS NAME を、**Load** は保存済みの設定を読み込みます（ドロップダウンから選択）。**Delete** は設定ファイルを削除し、**Reset** は既定値に戻します（保存は次の Save 時）。名前が `Default` のときは共有の `settings.ini` に、それ以外の名前は同じフォルダの `<名前>.ini` に保存され、読み込んだ名前はステータス行に表示されます。
 
 ## 動作環境と配布物
 
@@ -74,11 +88,13 @@ libphyspiano.dll        C API の共有ライブラリ
 .\physpiano_cli.exe --help
 ```
 
-`--preset` で音色、`--engine 0` で導波管エンジン、`--reverb-type` で Hall / Studio / Bath / Room を選べます。オプションの一覧は `--help` で確認できます。
+`--preset` で音色、`--engine 0` で導波管エンジン、`--reverb-type` で Hall / Studio / Bath / Room を選べます。音色まわりでは `--soft-hardness` / `--hard-hardness`（ソフト・ハード時のハンマー硬さ）、`--velocity-curve`（0 / 25 / 50 / 75 / 100 % の出力ベロシティを 5 つ並べる）、`--attack` / `--decay` / `--release` / `--strike`（エンベロープ）、`--release-bloom`、`--scala` と `--center-note`（Scala 音律）を指定できます。
+
+設定は既定で共有ファイル（`settings.ini`）から読み込まれ、`--no-settings` で無視、`--settings <file>` で別ファイルを読み込み、`--save-settings [file]` で書き出せます。個別のオプションは読み込んだ値より優先されます。オプションの一覧は `--help` で確認できます。
 
 ## C API（`include/physpiano.h`）
 
-公開 API は C のヘッダー 1 枚（`physpiano.h`）で、C と C++ の両方から使えます。共有ライブラリ `libphyspiano.dll` のインポートライブラリに、`PHYSPIANO_BUILD_DLL` を定義せずにリンクします。バージョンは `PHYSPIANO_VERSION_STRING`（0.4.0）で確認できます。
+公開 API は C のヘッダー 1 枚（`physpiano.h`）で、C と C++ の両方から使えます。共有ライブラリ `libphyspiano.dll` のインポートライブラリに、`PHYSPIANO_BUILD_DLL` を定義せずにリンクします。バージョンは `PHYSPIANO_VERSION_STRING`（0.5.0）で確認できます。
 
 ### リアルタイム
 
@@ -137,6 +153,27 @@ pp_render_events_to_file(events, 4, 0.0, "out.mp3", &config, &options);
 | `pp_render_midi_to_file()` | MIDI ファイル → WAV / MP3 |
 | `pp_render_events_to_file()` | イベント列 → WAV / MP3 |
 | `pp_preset_*()` / `pp_reverb_type_*()` | プリセットとリバーブ種別の列挙・検索 |
+| `pp_config_save_file()` / `pp_config_load_file()` / `pp_config_delete_file()` | 設定ファイルの保存・読み込み・削除 |
+| `pp_config_default_path()` | 共有設定ファイルのパス（`%APPDATA%\PhysPiano\settings.ini`） |
+| `pp_settings_preset_path()` / `pp_settings_preset_count()` / `pp_settings_preset_name()` | 名前付き設定のパス取得と、保存済み設定の列挙 |
+| `pp_config_load_scala()` | Scala `.scl` の読み込みと `tuning_*` フィールドへの反映 |
+
+### 設定と音律
+
+```c
+pp_config_save_file(&config, pp_config_default_path());
+pp_config_load_file(&config, pp_config_default_path());
+pp_config_delete_file(pp_config_default_path());
+pp_config_load_scala(&config, "my_scale.scl", 60);  /* 中心音 = 中央の C */
+
+/* 共有ファイルの隣に置かれる、名前付きの設定。 */
+const char* path = pp_settings_preset_path("Grand Piano"); /* 使えない名前なら NULL */
+pp_config_save_file(&config, path);
+for (int i = 0; i < pp_settings_preset_count(); ++i)
+    puts(pp_settings_preset_name(i)); /* 保存済みの設定名（名前順） */
+```
+
+`pp_config_load_scala()` は `tuning_scale_*` を埋め、`tuning_center_note` も設定します（中心音に `-1` を渡すと現在の値を維持）。スケールのルートは中心音の `tuning_hz` における平均律の周波数で、各 MIDI ノートはスケールの度数に従って配置されます。
 
 ### スレッドと設定
 
@@ -185,12 +222,16 @@ A physically modeled acoustic piano written in C++17. It does not load samples; 
 - **Two engines** — a modal engine (default) and a digital-waveguide engine. The modal engine adds two string polarizations, phantom partials, sympathetic resonance and a synthesized soundboard.
 - **Hammer model** — a nonlinear hammer is integrated against the modes of the unison strings; velocity changes the contact time, the strike noise and the balance of upper partials.
 - **String behavior** — stiffness dispersion (inharmonicity), slight unison detune, a per-note decay curve, dampers, sustain and sostenuto pedals.
+- **Touch-dependent hammer** — separate soft (ppp) and hard (fff) hammer hardness, blended across the velocity range, plus an editable five-point velocity curve.
+- **Envelope** — attack, decay, release and strike-noise amounts can be shaped.
 - **Four-way round robin** — repeated notes cycle through four slightly different stiffness, tuning and noise seeds.
 - **Peak limiter** — a stereo-linked look-ahead limiter keeps dense chords and high gain settings from clipping.
 - **Four voicing presets** — Concert Grand, Bright Grand, Viennese Imperial and Vintage Upright. These are hand-tuned approximations of instrument character, not measurements.
 - **Voice management** — 16 to 256 voices. Above the limit, or when the audio thread runs out of time, the quietest voices fade out first.
 - **I/O** — a real-time C API (send events, render float blocks) and offline rendering of event lists or Standard MIDI Files. WAV output is 16/24-bit PCM or 32-bit float; MP3 output uses Media Foundation on Windows.
 - **MIDI** — formats 0 and 1, tempo map, note on/off, CC64 (sustain), CC66 (sostenuto) and CC120/121/123. Pitch bend is accepted but currently ignored.
+- **Tuning** — Scala `.scl` files, with a freely chosen tuning center note.
+- **Shared settings** — the standalone and both plug-ins read and write the same settings files (`%APPDATA%\PhysPiano\settings.ini` plus one `<name>.ini` per saved setting).
 
 ## Tools
 
@@ -208,6 +249,21 @@ A physically modeled acoustic piano written in C++17. It does not load samples; 
 
 The renderer takes a MIDI file and an output format, sample rate, channel count and bit depth (or MP3 bitrate). Preset, engine, reverb type, tuning, brightness, soundboard and resonance can be changed in the window, and a MIDI file can be dropped onto it. Paths are converted from UTF-8 internally, so non-ASCII file names work.
 
+### Instrument
+
+The panel is split into four tabs, so only one row of knobs is shown at a time:
+
+- **VOICE** — soft (SOFT HAMMER) and hard (HARD HAMMER) hammer hardness, brightness, inharmonicity and the HAMMER NOISE button. The two hardness values are blended across the velocity range.
+- **DYNAMICS** — the envelope (ATTACK / DECAY / RELEASE / STRIKE), the DAMPING button, RELEASE BLOOM (MUTE / NATURAL / BLOOM) and the draggable five-point velocity curve (input at 0 / 25 / 50 / 75 / 100 %).
+- **BODY** — soundboard, sympathetic resonance, reverb amount, width, tuning and the center note, plus `.scl` loading and a way back to equal temperament. Reverb types are Hall, Studio, Bath and Room.
+- **SYSTEM** — volume, polyphony, the SETTINGS NAME field and the settings Save / Load / Delete / Reset buttons.
+
+A held key shows the velocity that triggered it as an orange line: the top of the key is the softest touch and the bottom the hardest. Black keys are shorter, so their line has its own shorter span.
+
+### Settings
+
+**Save** writes every current control together with the SETTINGS NAME, **Load** reads a saved set back (chosen from a dropdown), **Delete** removes one, and **Reset** restores the defaults (the file is left alone until the next Save). The name decides the file: `Default` uses the shared `settings.ini`, any other name saves to `<name>.ini` in the same folder. The loaded name is shown in the status line, and the standalone and both plug-ins share the same files.
+
 ## Requirements and deliverables
 
 Windows 10 / 11 (64-bit). MP3 output uses Media Foundation. The VST2 / VST3 plugins are installed into the plugin folder of the host.
@@ -223,7 +279,6 @@ PhysPianoVST3.vst3      VST 3 instrument
 libphyspiano.dll        C API shared library
 ```
 
-
 ## CLI
 
 ```powershell
@@ -232,11 +287,13 @@ libphyspiano.dll        C API shared library
 .\physpiano_cli.exe --help
 ```
 
-`--preset` selects a voicing, `--engine 0` selects the waveguide engine, and `--reverb-type` selects Hall, Studio, Bath or Room. See `--help` for the full option list.
+`--preset` selects a voicing, `--engine 0` selects the waveguide engine, and `--reverb-type` selects Hall, Studio, Bath or Room. Tone shaping is available through `--soft-hardness` / `--hard-hardness`, `--velocity-curve` (five output values at 0 / 25 / 50 / 75 / 100 % input), `--attack` / `--decay` / `--release` / `--strike`, `--release-bloom`, and `--scala` with `--center-note` for Scala tuning.
+
+By default the render uses the shared settings file. `--no-settings` ignores it, `--settings <file>` loads another file, and `--save-settings [file]` writes the result back; individual options override loaded values. See `--help` for the full option list.
 
 ## C API (`include/physpiano.h`)
 
-The public API is a single C header (`physpiano.h`) and works from both C and C++. Link the import library of `libphyspiano.dll` without defining `PHYSPIANO_BUILD_DLL` (that macro is only for building the library itself). `PHYSPIANO_VERSION_STRING` reports the version (0.4.0).
+The public API is a single C header (`physpiano.h`) and works from both C and C++. Link the import library of `libphyspiano.dll` without defining `PHYSPIANO_BUILD_DLL` (that macro is only for building the library itself). `PHYSPIANO_VERSION_STRING` reports the version (0.5.0).
 
 ### Real-time
 
@@ -295,6 +352,27 @@ pp_render_events_to_file(events, 4, 0.0, "out.mp3", &config, &options);
 | `pp_render_midi_to_file()` | MIDI file to WAV / MP3 |
 | `pp_render_events_to_file()` | Event list to WAV / MP3 |
 | `pp_preset_*()` / `pp_reverb_type_*()` | Enumerate and look up presets and reverb types |
+| `pp_config_save_file()` / `pp_config_load_file()` / `pp_config_delete_file()` | Save, load and delete settings files |
+| `pp_config_default_path()` | Path of the shared settings file (`%APPDATA%\PhysPiano\settings.ini`) |
+| `pp_settings_preset_path()` / `pp_settings_preset_count()` / `pp_settings_preset_name()` | Path of a named setting and a list of the saved ones |
+| `pp_config_load_scala()` | Read a Scala `.scl` file into the `tuning_*` fields |
+
+### Settings and tuning
+
+```c
+pp_config_save_file(&config, pp_config_default_path());
+pp_config_load_file(&config, pp_config_default_path());
+pp_config_delete_file(pp_config_default_path());
+pp_config_load_scala(&config, "my_scale.scl", 60);  /* root = middle C */
+
+/* Named settings, kept next to the shared file. */
+const char* path = pp_settings_preset_path("Grand Piano"); /* NULL if unusable */
+pp_config_save_file(&config, path);
+for (int i = 0; i < pp_settings_preset_count(); ++i)
+    puts(pp_settings_preset_name(i)); /* the saved ones, sorted */
+```
+
+`pp_config_load_scala()` fills `tuning_scale_*` and sets `tuning_center_note` (pass `-1` as the center to keep the current note). The scale root is the center note's equal-tempered frequency for `tuning_hz`, and every MIDI note is then placed by the scale degrees.
 
 ### Threading and configuration
 
